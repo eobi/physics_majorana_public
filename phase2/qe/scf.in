@@ -1,0 +1,33 @@
+&CONTROL
+    calculation = 'scf'
+    prefix      = 'PbTe'
+    pseudo_dir  = './pseudo/'
+    outdir      = './out/'
+    verbosity   = 'low'
+    tprnfor     = .true.
+    tstress     = .true.
+/
+&SYSTEM
+    ibrav     = 2                  ! face-centred cubic (rocksalt primitive cell)
+    celldm(1) = 12.2076            ! a = 6.46 A in Bohr
+    nat       = 2
+    ntyp      = 2
+    ecutwfc   = 50.0
+    ecutrho   = 400.0              ! Pb PAW + Te US -> 8x ratio
+    occupations = 'fixed'          ! PbTe is a semiconductor
+    noncolin  = .true.             ! spin-orbit requires non-collinear treatment
+    lspinorb  = .true.             ! turn on SOC (essential for PbTe L-valley physics)
+/
+&ELECTRONS
+    conv_thr        = 1.0d-8
+    mixing_beta     = 0.4
+    diagonalization = 'david'
+/
+ATOMIC_SPECIES
+    Pb  207.2  Pb.rel-pbe-dn-kjpaw_psl.1.0.0.UPF
+    Te  127.6  Te.rel-pbe-n-rrkjus_psl.1.0.0.UPF
+ATOMIC_POSITIONS crystal
+    Pb  0.00  0.00  0.00
+    Te  0.50  0.50  0.50
+K_POINTS automatic
+    12 12 12 0 0 0

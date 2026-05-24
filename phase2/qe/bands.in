@@ -1,0 +1,39 @@
+&CONTROL
+    calculation = 'bands'
+    prefix      = 'PbTe'
+    pseudo_dir  = './pseudo/'
+    outdir      = './out/'
+    verbosity   = 'low'
+/
+&SYSTEM
+    ibrav     = 2
+    celldm(1) = 12.2076
+    nat       = 2
+    ntyp      = 2
+    ecutwfc   = 50.0
+    ecutrho   = 400.0
+    occupations = 'fixed'
+    nbnd      = 32                 ! 20 valence + 12 empty (with SOC, each band holds 1 e-)
+    noncolin  = .true.
+    lspinorb  = .true.
+/
+&ELECTRONS
+    conv_thr        = 1.0d-8
+    diagonalization = 'david'
+/
+ATOMIC_SPECIES
+    Pb  207.2  Pb.rel-pbe-dn-kjpaw_psl.1.0.0.UPF
+    Te  127.6  Te.rel-pbe-n-rrkjus_psl.1.0.0.UPF
+ATOMIC_POSITIONS crystal
+    Pb  0.00  0.00  0.00
+    Te  0.50  0.50  0.50
+! Standard FCC high-symmetry path
+! L (1/2,1/2,1/2) - Gamma (0,0,0) - X (1,0,0) - W (1,1/2,0) - L
+! 40 points per segment, plus the final endpoint
+K_POINTS tpiba_b
+    5
+    0.500  0.500  0.500  40
+    0.000  0.000  0.000  40
+    1.000  0.000  0.000  40
+    1.000  0.500  0.000  40
+    0.500  0.500  0.500   1

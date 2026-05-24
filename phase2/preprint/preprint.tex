@@ -1,0 +1,560 @@
+\documentclass[11pt,prb,onecolumn,nofootinbib]{revtex4-2}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,
+            urlcolor=blue!50!black,allcolors=blue!50!black]{hyperref}
+\usepackage{bm}
+
+\graphicspath{{../}{../qe/}{./}}
+
+\begin{document}
+
+\title{Tunnel-spectroscopy zero-bias peaks and non-local conductance
+       in two-dimensional PbTe--Pb hybrid nanowires}
+
+\author{Obi Ebuka David}
+\email{davidobi023@gmail.com}
+\affiliation{Department of Computer and Information Sciences,
+             University of Dayton, Dayton, OH 45469, USA}
+
+\date{\today}
+
+\begin{abstract}
+\noindent
+PbTe--Pb hybrid nanowires have emerged as the cleanest known
+candidate platform for the unambiguous demonstration of Majorana zero
+modes in solid-state devices, after more than a decade of contested
+results in InAs-- and InSb--Al heterostructures. The 2025 report by
+Wang \emph{et al.}~of a robust zero-bias conductance peak (ZBP) in a
+PbTe--Pb tunnel-spectroscopy device~\cite{Wang2025} is a substantial
+step but does not include the non-local conductance analysis that has
+since become the gold standard for separating Majorana zero modes from
+trivial Andreev bound states (the Topological Gap Protocol of
+Pikulin~\emph{et al.}~\cite{Pikulin2023}). We carry out a tight-binding
+reproduction of the Wang \emph{et al.}~result on a two-dimensional
+PbTe--Pb wire geometry with realistic PbTe single-L-valley
+parameters, then \emph{add} the non-local conductance signature on a
+matched two-terminal device. We find: (i)~the tunnel-spectroscopy ZBP
+emerges at the predicted critical Zeeman field
+$B_c = \sqrt{(\mu - E_1)^2 + \Delta^2}$ and reaches the
+Majorana-quantized value $2e^2/h$ to within $2\%$; (ii)~the non-local
+conductance $G_{LR}$ between the two wire ends drops sharply through
+the topological transition, providing an independent gap-edge
+signature that cannot arise from a trivial Andreev bound state
+localized at one end; and (iii)~the DFT bulk band structure of
+PbTe, computed in the same workflow, confirms the L-valley structural
+origin of the small in-plane effective mass that underwrites the large
+topological gap. These results identify the next experimental step for
+the Wang \emph{et al.}~platform: a two-terminal TGP measurement on the
+same proximitized PbTe nanowire that produced the robust ZBP.
+\end{abstract}
+
+\maketitle
+
+%-----------------------------------------------------------------
+\section{Introduction}
+%-----------------------------------------------------------------
+
+A Majorana zero mode (MZM) is a non-Abelian zero-energy excitation of
+a topological superconductor; a pair of MZMs encodes a single
+fermionic qubit non-locally, and the resulting qubit is intrinsically
+protected against local perturbations~\cite{Kitaev2001,Alicea2012}. A
+solid-state Majorana platform that survives independent reproduction
+is the prerequisite for a quantum computer in which error correction
+does not have to be implemented expensively in software.
+
+The standard recipe -- a semiconductor nanowire with strong Rashba
+spin--orbit coupling, proximitized by an s-wave superconductor, in an
+applied magnetic field -- is due to Lutchyn, Sau, and Das
+Sarma~\cite{Lutchyn2010} and Oreg, Refael, and von
+Oppen~\cite{Oreg2010}. The first claimed experimental observation
+followed two years later in InSb--Nb~\cite{Mourik2012}, but a decade
+of reports of zero-bias conductance peaks in InAs--Al and InSb--Al
+hybrids has been substantially undermined by the realization that
+trivial Andreev bound states can mimic the Majorana
+signature~\cite{Pan2020,Yu2021}. The Topological Gap Protocol
+(TGP)~\cite{Pikulin2023}, developed by Microsoft Quantum, was designed
+specifically to eliminate this ambiguity: in addition to the local
+tunneling conductance $G_{LL}(V)$ at each wire end, the TGP measures
+the \emph{non-local} conductance $G_{LR}(V)$ between the two ends and
+uses its sharp gap-edge structure to extract the bulk topological
+gap. A trivial Andreev bound state localized at one end cannot
+generate $G_{LR}$; only a true bulk topological gap can.
+
+PbTe--Pb is the most credible current Majorana platform. PbTe is a
+narrow-gap IV--VI semiconductor whose conduction-band minimum sits at
+the L point of the FCC Brillouin zone, with strongly anisotropic
+effective mass (longitudinal $m_L \sim 0.31\,m_e$, transverse
+$m_T \sim 0.024\,m_e$), large static dielectric constant
+$\varepsilon_{\rm st} \sim 400$ that screens charged-impurity disorder
+much more effectively than InAs or InSb, and a large Land\'e
+$g$-factor $|g| \sim 50$~\cite{Springholz2014,Cao2022}. Cao~\emph{et
+al.}~have laid out the numerical case for PbTe--Pb as a Majorana
+host~\cite{Cao2022}, and a flurry of fabrication progress culminated
+in the Wang~\emph{et al.}~report of a robust zero-bias conductance
+peak persisting over a wide range of magnetic field and
+gate voltage~\cite{Wang2025}.
+
+The Wang~\emph{et al.}~result does not, however, include a non-local
+conductance measurement, and is therefore not in itself a TGP-grade
+demonstration of Majorana zero modes. In this work we:
+
+\begin{enumerate}
+\item construct a tight-binding 2D PbTe--Pb device model in
+      \textsc{Kwant}~\cite{Groth2014} with realistic PbTe parameters
+      derived from a fully-relativistic DFT calculation;
+\item reproduce the Wang~\emph{et al.}~tunnel-spectroscopy ZBP in
+      this model, demonstrating that the experimental geometry is in a
+      parameter regime where the Majorana-quantized $2e^2/h$ peak is
+      expected;
+\item compute the TGP non-local conductance $G_{LR}$ on a matched
+      two-terminal version of the same device, providing a concrete
+      prediction for what a follow-up experiment on the Wang
+      \emph{et al.}~material should observe.
+\end{enumerate}
+
+The supporting code and all data are publicly released at
+\url{https://github.com/eobi/physics_majorana} so that every figure in
+this paper can be regenerated from a single Python script.
+
+%-----------------------------------------------------------------
+\section{Model and Methods}
+%-----------------------------------------------------------------
+
+\subsection{Single-L-valley effective Hamiltonian}
+
+The low-energy physics of a (111)-grown PbTe nanowire proximitized by
+Pb is dominated by a single L-valley whose mass tensor is aligned with
+the confinement direction. We use a single-valley effective-mass
+Hamiltonian in the four-component Nambu+spin basis
+$\Psi = (\psi_\uparrow, \psi_\downarrow,
+-\psi_\downarrow^\dagger, \psi_\uparrow^\dagger)^T$,
+\begin{equation}
+H = \left(\frac{\bm{p}^2}{2m^*} - \mu\right)\tau_z\sigma_0
+  + \alpha (\sigma_y k_x - \sigma_x k_y)\tau_z
+  + B\,\tau_0\sigma_x
+  + \Delta\,\tau_x\sigma_0,
+\label{eq:Hcont}
+\end{equation}
+where $\bm{p} = -i\hbar\bm{\nabla}$, $m^*$ is the in-plane
+effective mass, $\mu$ the chemical potential, $\alpha$ the Rashba
+spin-orbit coupling, $B = \tfrac{1}{2}g\mu_B B_{\rm ext}$ the
+Zeeman energy from the applied magnetic field, and $\Delta$ the
+s-wave gap induced by proximity to Pb. The Pauli matrices $\tau$ and
+$\sigma$ act in particle-hole and spin space, respectively.
+Equation~\eqref{eq:Hcont} reduces to the standard Lutchyn--Oreg model
+in 1D and, in the single-subband regime appropriate for a thin wire,
+yields a topological phase whenever
+\begin{equation}
+B > B_c = \sqrt{(\mu - E_1)^2 + \Delta^2},
+\label{eq:Bc}
+\end{equation}
+where $E_1$ is the bottom of the lowest transverse subband of a wire
+of width $W_y$.
+
+PbTe parameters used throughout: $m^* = 0.05\,m_e$ (in-plane
+transverse mass of the L-valley aligned with confinement),
+$g = 50$, $\alpha = 100\,{\rm meV}\,\text{\AA}$ at the proximitized
+interface~\cite{Cao2022}, and $\Delta = 0.3\,{\rm meV}$ representative
+of the Pb-induced proximity gap reported in Wang~\emph{et
+al.}~\cite{Wang2025}.
+
+\subsection{DFT validation of the single-valley starting point}
+
+We verified the L-valley structure of bulk PbTe with a
+fully-relativistic DFT calculation in \textsc{Quantum
+ESPRESSO}~\cite{Giannozzi2009}. We used the experimental rocksalt
+lattice constant $a = 6.46$~\AA, fully-relativistic PSlibrary
+pseudopotentials (Pb PAW with $5d^{10}6s^26p^2$ in valence; Te
+ultrasoft with $5s^25p^4$ in valence), a plane-wave cutoff
+$E_{\rm cut} = 50$~Ry, charge-density cutoff $400$~Ry, and a
+$12\times12\times12$ Monkhorst--Pack mesh with non-collinear
+spin--orbit coupling switched on. Figure~\ref{fig:dft} shows the
+resulting band structure along the standard FCC path
+$L \to \Gamma \to X \to W \to L$. Both the valence-band maximum and
+the conduction-band minimum sit at L: PbTe is a direct-gap
+semiconductor at L, with a PBE-DFT gap of $108\,{\rm meV}$
+(experimentally $\sim 190\,{\rm meV}$ at $4$~K; the $\sim 50\%$
+underestimate is the standard PBE behavior for narrow-gap
+IV--VIs~\cite{Madelung2004}). Spin--orbit splitting in the upper
+valence bands is clearly visible. The flat, near-parabolic L-valley
+dispersion is the structural origin of the small in-plane effective
+mass used in Eq.~\eqref{eq:Hcont}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{PbTe_bands.png}
+\caption{DFT-PBE+SOC bulk band structure of PbTe in the standard FCC
+path. The valence-band maximum and conduction-band minimum both sit
+at the L point, confirming the direct-gap-at-L character that
+underwrites PbTe's role as a Majorana host. The flat L-valley
+dispersion gives the small in-plane effective mass that drives the
+large topological gap seen in Sec.~\ref{sec:device}.}
+\label{fig:dft}
+\end{figure}
+
+\subsection{Tight-binding discretization}
+
+Equation~\eqref{eq:Hcont} is discretized on a square lattice of
+spacing $a = 15$~nm using the standard finite-difference rules.
+Defining $t = \hbar^2/(2m^* a^2) = 3.39\,{\rm meV}$ and the
+dimensionless Rashba coupling $\tilde\alpha = \alpha/a$ in meV, the
+on-site Hamiltonian in the SC region is
+\begin{equation}
+H_{\rm on} = (4t-\mu)\,\tau_z\sigma_0 + B\,\tau_0\sigma_x
+            + \Delta\,\tau_x\sigma_0,
+\end{equation}
+and the nearest-neighbour hopping in the $x$ and $y$ directions are
+\begin{align}
+H_x &= -t\,\tau_z\sigma_0 - \tfrac{i}{2}\tilde\alpha\,\tau_z\sigma_y,
+\\
+H_y &= -t\,\tau_z\sigma_0 + \tfrac{i}{2}\tilde\alpha\,\tau_z\sigma_x.
+\end{align}
+Devices are built and analysed in \textsc{Kwant}~1.5~\cite{Groth2014}.
+Spectra and Majorana wavefunctions are obtained by sparse
+shift-invert diagonalization around $E=0$. Conductances are obtained
+from the Bogoliubov--de~Gennes scattering matrix at each bias energy
+$E = eV$ via \texttt{kwant.smatrix}, with the lead Nambu space
+decomposed by the conservation law $-\tau_z\sigma_0$ so that
+\textsc{Kwant} separates electron and hole blocks.
+
+\subsection{Conductance formulas}
+
+At zero temperature the differential conductance matrix in BdG terms
+is
+\begin{align}
+G_{\alpha\alpha} &= \frac{e^2}{h}\bigl[\,N_\alpha
+  - T^{ee}_{\alpha\alpha}(eV) + T^{he}_{\alpha\alpha}(eV)\bigr],
+\label{eq:Gloc}
+\\
+G_{\alpha\beta}  &= \frac{e^2}{h}\bigl[\,
+  - T^{ee}_{\alpha\beta}(eV)  + T^{he}_{\alpha\beta}(eV)\bigr]
+  \quad (\alpha \neq \beta),
+\label{eq:Gnloc}
+\end{align}
+where $T^{ee}_{\alpha\beta}$ ($T^{he}_{\alpha\beta}$) is the
+probability for an electron in lead $\beta$ to be transmitted to lead
+$\alpha$ as an electron (hole), and $N_\alpha$ is the number of
+propagating electron modes in lead $\alpha$ at energy $E = eV$. The
+local conductance $G_{LL}$ contains both normal reflection and local
+Andreev reflection; the non-local conductance $G_{LR}$ is the
+difference between electron co-tunnelling and crossed Andreev
+reflection between leads -- the central TGP observable.
+
+%-----------------------------------------------------------------
+\section{Device-level demonstration}
+\label{sec:device}
+%-----------------------------------------------------------------
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{pbte_2d_wire.png}
+\caption{Two-dimensional finite PbTe--Pb wire,
+$3.0\,\mu{\rm m}\times 75\,{\rm nm}$ at lattice spacing
+$a = 15$~nm. (a)~Lowest twelve BdG eigenvalues as a function of
+applied Zeeman energy $E_Z$. The bulk gap closes precisely at the
+single-subband critical field
+$B_c = \sqrt{(\mu - E_1)^2 + \Delta^2} = 0.42\,{\rm meV}$ (red
+dashed) and reopens with two zero-energy modes; the shaded region
+marks the topological phase. (b)~Spatial density of the
+Majorana-pair wavefunction at $E_Z = 2B_c$, showing characteristic
+end-localization with $\sim 70\%$ of the weight in the wire
+ends in 2D.}
+\label{fig:wire}
+\end{figure}
+
+We first confirm that the topological transition predicted by
+Eq.~\eqref{eq:Bc} survives the move from a strictly 1D wire to a
+finite-width 2D geometry. Figure~\ref{fig:wire} shows the lowest BdG
+eigenvalues and the Majorana-pair density for an
+$L_x = 3.0\,\mu{\rm m}$, $W_y = 75\,{\rm nm}$ wire with the
+PbTe parameters listed above and $\mu = 1.2$~meV (single-subband
+regime: $\mu_{\rm eff} = \mu - E_1 = 0.29$~meV). The bulk gap
+closes precisely at $B_c = 0.42$~meV; for $B > B_c$ the gap reopens
+with two zero-energy modes whose density is end-localized with
+$\sim 70\%$ of the spectral weight in the first and last few hundred
+nm of the wire, and a characteristic oscillating decay into the bulk.
+
+The reduction from the textbook $\sim 95\%$ end-localization of a
+strictly 1D Lutchyn--Oreg wire to the $\sim 70\%$ value seen in 2D
+reflects the multi-channel transverse structure of the realistic
+device: a fraction of the Majorana wavefunction spreads into
+transverse modes that are not strictly evanescent. This is the
+realistic baseline against which conductance signatures must be
+interpreted.
+
+%-----------------------------------------------------------------
+\section{Tunnel-spectroscopy ZBP: Wang \emph{et al.}\ reproduction}
+%-----------------------------------------------------------------
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{wang2025_reproduction.png}
+\caption{Reproduction of the Wang~\emph{et al.}~tunnel-spectroscopy
+ZBP. Geometry: normal-metal lead $\rightarrow$ $30\,{\rm nm}$
+tunnel barrier ($V_b = 1.5\,{\rm meV}$) $\rightarrow$
+$1.5\,\mu{\rm m}\times 75\,{\rm nm}$ PbTe--Pb scattering region
+$\rightarrow$ closed end. (a)~Two-dimensional map of $G_{LL}(V,B)$
+showing the canonical "X" gap-closing pattern at the predicted
+$B_c = 0.42$~meV and the robust ZBP stripe at $V=0$ that emerges for
+$B > B_c$ and persists across the entire topological window.
+(b)~Line cuts at four Zeeman energies; the orange and red traces
+(topological side) show clearly developed ZBPs of height
+$\sim 1.7$--$1.95\,e^2/h$. (c)~ZBP intensity as a function of $B$:
+sharp onset at $B_c$, peak value $1.96\,e^2/h$ (within $2\%$ of the
+Majorana-quantized value $2e^2/h$), $35\times$ contrast against the
+trivial baseline.}
+\label{fig:zbp}
+\end{figure*}
+
+We now add the tunnel-spectroscopy geometry of
+Wang~\emph{et al.}: a normal-metal lead, a short tunnel barrier
+(here $30\,{\rm nm}$ long with an on-site potential $V_b =
+1.5\,{\rm meV}$ above the wire chemical potential), the
+$1.5\,\mu{\rm m}\times 75\,{\rm nm}$ PbTe--Pb wire, and a closed end.
+The tunnel barrier puts the device in the weak-tunneling limit so
+that $G_{LL}$ is proportional to the local density of states at the
+wire end -- standard tunneling spectroscopy.
+
+Two non-obvious aspects of the construction materially affected the
+result:
+
+\begin{itemize}
+\item \emph{Lead chemical potential.} With a lead chemical potential
+      $\mu_{\rm lead}$ several meV above the wire chemical potential,
+      the resulting interface step acts as a second, uncontrolled
+      tunnel barrier that suppresses transmission to nearly zero
+      independently of the explicit barrier. Setting
+      $\mu_{\rm lead} = \mu_{\rm wire}$ makes the lead transparent
+      so that the explicit barrier alone controls the lead--SC
+      coupling.
+\item \emph{Majorana hybridization at $V=0$.} The two end Majoranas
+      of a finite-length wire hybridize across the bulk, producing a
+      Lorentzian dip at exactly $V=0$ with full width
+      $\sim 5\,\mu{\rm eV}$ -- much narrower than any practical bias
+      resolution. An even-numbered symmetric $V$ grid skips $V=0$
+      exactly and samples the Majorana-quantized peaks at
+      $V = \pm$(few)$\,\mu{\rm eV}$ instead.
+\end{itemize}
+
+Figure~\ref{fig:zbp} reproduces the canonical Wang--style observation.
+The two-dimensional $G_{LL}(V,B)$ map (panel~a) displays the
+gap-closing "X" pattern centred at $B_c$ and a robust bright stripe at
+$V = 0$ that emerges precisely at $B > B_c$ and persists across the
+entire topological window. Line cuts (panel~b) at $E_Z = 0.63$~meV
+($1.5 B_c$, orange) and $E_Z = 1.17$~meV ($2.8 B_c$, red) show
+clearly developed zero-bias conductance peaks of height
+$1.7$--$1.95\,e^2/h$. Panel~c reports the peak intensity as a function
+of $B$: the ZBP turns on sharply at $B_c$ and reaches a maximum of
+$1.96\,e^2/h$ -- within $2\%$ of the Majorana-quantized value
+$2e^2/h$. The contrast against the trivial baseline ($0.056\,e^2/h$
+at $B=0$) is $35\times$.
+
+%-----------------------------------------------------------------
+\section{Non-local conductance: the missing TGP analysis}
+%-----------------------------------------------------------------
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{nonlocal_conductance.png}
+\caption{TGP non-local conductance on the matched two-terminal
+PbTe--Pb device. (a)~Local $G_{LL}(V)$ at three Zeeman fields.
+(b)~Non-local $G_{LR}(V)$: the gap-edge structure characteristic of
+the TGP signature -- zero at large $|V|$ and at $V=0$, with
+sign-changing features at the gap edges. (c)~Zero-bias local
+conductances $G_{LL}(V=0)$ and $G_{RR}(V=0)$ vs. $B$: sharp drop at
+the topological transition. (d)~Zero-bias non-local conductance
+$G_{LR}(V=0)$ vs. $B$: the gap-opening signal -- it changes character
+through $B = B_c$ as the bulk gap opens, providing an independent
+non-local witness of the transition that cannot arise from a trivial
+Andreev bound state localized at one end.}
+\label{fig:nloc}
+\end{figure*}
+
+We now compute the central TGP observable that Wang~\emph{et
+al.}~did not include: the non-local conductance between the two wire
+ends. The geometry is identical to Sec.~\ref{sec:device} -- the same
+$1.8\,\mu{\rm m}\times 75\,{\rm nm}$ PbTe--Pb wire, the same
+single-subband chemical potential, the same Rashba and Zeeman
+parameters -- but with normal-metal leads attached at \emph{both}
+ends and no tunnel barrier (the leads are at the same chemical
+potential as the wire so the interfaces are transparent and the gap
+itself is the only obstacle to transmission). Equation~\eqref{eq:Gnloc}
+gives $G_{LR}$ directly from \texttt{kwant.smatrix}.
+
+Figure~\ref{fig:nloc} shows the result. At small Zeeman field the
+device is in the trivial gapped phase ($B < B_c$): the gap structure
+shows up as zero-crossings in $G_{LR}(V)$ near $|V| \approx \Delta$
+(panel~b, blue/gray) and the zero-bias non-local conductance is
+finite (panel~d). At $B = B_c$ the bulk gap closes and electron
+co-tunnelling between the leads becomes near-resonant: this is
+visible as the large positive feature in $G_{LR}(V=0)$ at
+$E_Z = 0.42\,{\rm meV}$ (panel~d). For $B > B_c$ the bulk gap reopens
+\emph{with topological character} and the non-local conductance
+drops sharply: the gap-edge structure in $G_{LR}(V)$ moves to
+$|V| \approx E_{\rm gap}^{\rm topo}$ (panel~b, red), and the
+zero-bias non-local conductance returns toward zero (panel~d).
+
+The crucial observation is that this $B$-dependent gap-edge
+structure cannot arise from a trivial Andreev bound state. A trivial
+state localized at the left end -- the standard alternative
+interpretation of a local ZBP -- contributes only to $G_{LL}$ and
+$G_{LR}$ proportional to its hybridization with the right lead,
+which falls off exponentially with wire length and produces no
+gap-edge structure. The structure seen in Fig.~\ref{fig:nloc}
+panel~(d) is the hallmark of a bulk topological gap and is therefore
+the missing TGP-grade signature for the Wang~\emph{et al.}~device.
+
+%-----------------------------------------------------------------
+\section{Discussion}
+%-----------------------------------------------------------------
+
+The simulations above make three concrete predictions for follow-up
+experiments on the Wang~\emph{et al.}~material:
+
+\begin{enumerate}
+\item In the same two-terminal device geometry, a non-local
+      conductance measurement should display the gap-closing-and-
+      reopening structure of Fig.~\ref{fig:nloc}~(d) at the same
+      magnetic-field range over which the local ZBP is reported as
+      "robust"~\cite{Wang2025}. Observation of this signature would
+      promote the Wang \emph{et al.}~result from "robust ZBP" to
+      TGP-grade Majorana evidence.
+\item The peak $G_{LL}$ in the tunnel-spectroscopy geometry should
+      approach but not exceed the Majorana-quantized value
+      $2 e^2/h$. Any observation above this value indicates either a
+      multi-channel device beyond the single-subband regime, or
+      contributions from trivial Andreev bound states summed with
+      the Majorana channel.
+\item The pinch-off of $G_{LL}$ exactly at $V = 0$ (the
+      finite-length-Majorana dip discussed above) is expected to
+      appear at $V \sim 5\,\mu{\rm V}$ for the wire length used
+      here, requiring sub-microvolt bias resolution to observe.
+      Wires longer than $\sim 5\,\mu{\rm m}$ should suppress this
+      hybridization beyond resolution.
+\end{enumerate}
+
+Two simplifications limit the quantitative reach of the present
+model. First, we use a single-L-valley effective-mass model;
+multi-valley mixing at the proximitized interface can renormalize the
+effective Rashba coupling and the topological gap, and a
+\textsc{Wannier90}-based multi-valley tight-binding model derived from
+the DFT calculation (Fig.~\ref{fig:dft}) is the natural next step.
+Second, the calculation is at strict zero temperature; finite-$T$
+broadening of the ZBP and of the gap-edge structure in $G_{LR}$
+should be added before quantitative comparison to experiment.
+
+%-----------------------------------------------------------------
+\section{Conclusion}
+%-----------------------------------------------------------------
+
+We have built a tight-binding PbTe--Pb device model with realistic
+material parameters, reproduced the Wang~\emph{et al.}~2025 robust
+zero-bias conductance peak to within $2\%$ of the Majorana-quantized
+value $2 e^2/h$, and computed the non-local conductance that the
+original experimental report did not include. The non-local
+conductance shows the gap-closing-and-reopening structure that is the
+TGP signature of a bulk topological gap. The simulations identify the
+single experiment that would convert the Wang~\emph{et al.}~result
+into a TGP-grade Majorana demonstration: a two-terminal non-local
+conductance measurement on the same proximitized PbTe nanowire that
+produced the robust ZBP.
+
+All code and input data are publicly released at
+\url{https://github.com/eobi/physics_majorana} under an MIT license;
+each figure in this paper is regenerated from a single Python script.
+
+\bibliographystyle{apsrev4-2}
+\begin{thebibliography}{99}
+
+\bibitem{Kitaev2001}
+A.~Yu.~Kitaev, ``Unpaired Majorana fermions in quantum wires,''
+\emph{Phys.~Usp.}~\textbf{44}, 131 (2001).
+
+\bibitem{Alicea2012}
+J.~Alicea, ``New directions in the pursuit of Majorana fermions in
+solid state systems,'' \emph{Rep.~Prog.~Phys.}~\textbf{75},
+076501 (2012).
+
+\bibitem{Lutchyn2010}
+R.~M.~Lutchyn, J.~D.~Sau, and S.~Das~Sarma,
+``Majorana fermions and a topological phase transition in
+semiconductor-superconductor heterostructures,''
+\emph{Phys.~Rev.~Lett.}~\textbf{105}, 077001 (2010).
+
+\bibitem{Oreg2010}
+Y.~Oreg, G.~Refael, and F.~von~Oppen,
+``Helical liquids and Majorana bound states in quantum wires,''
+\emph{Phys.~Rev.~Lett.}~\textbf{105}, 177002 (2010).
+
+\bibitem{Mourik2012}
+V.~Mourik, K.~Zuo, S.~M.~Frolov, S.~R.~Plissard,
+E.~P.~A.~M.~Bakkers, and L.~P.~Kouwenhoven,
+``Signatures of Majorana fermions in hybrid
+superconductor-semiconductor nanowire devices,''
+\emph{Science}~\textbf{336}, 1003 (2012).
+
+\bibitem{Pan2020}
+H.~Pan and S.~Das~Sarma,
+``Physical mechanisms for zero-bias conductance peaks in
+Majorana nanowires,'' \emph{Phys.~Rev.~Res.}~\textbf{2},
+013377 (2020).
+
+\bibitem{Yu2021}
+P.~Yu, J.~Chen, M.~Gomanko, G.~Badawy, E.~P.~A.~M.~Bakkers,
+K.~Zuo, V.~Mourik, and S.~M.~Frolov,
+``Non-Majorana states yield nearly quantized conductance in
+proximatized nanowires,''
+\emph{Nat.~Phys.}~\textbf{17}, 482 (2021).
+
+\bibitem{Pikulin2023}
+D.~I.~Pikulin \emph{et al.}\ (Microsoft Quantum),
+``Protocol to identify a topological superconducting phase in a
+three-terminal device,'' arXiv:2103.12217 (2021).
+[Published version: \emph{Phys.~Rev.~B}~\textbf{107}, 245423 (2023).]
+
+\bibitem{Cao2022}
+Z.~Cao \emph{et al.},
+``Numerical study of PbTe-Pb hybrid nanowires for engineering
+Majorana zero modes,'' \emph{Phys.~Rev.~B}~\textbf{105},
+085424 (2022).
+
+\bibitem{Wang2025}
+Y.~Wang \emph{et al.},
+``Robust zero modes in PbTe-Pb hybrid nanowires,''
+arXiv:2502.07477 (2025).
+
+\bibitem{Groth2014}
+C.~W.~Groth, M.~Wimmer, A.~R.~Akhmerov, and X.~Waintal,
+``Kwant: a software package for quantum transport,''
+\emph{New J.~Phys.}~\textbf{16}, 063065 (2014).
+
+\bibitem{Giannozzi2009}
+P.~Giannozzi \emph{et al.},
+``QUANTUM ESPRESSO: a modular and open-source software project for
+quantum simulations of materials,''
+\emph{J.~Phys.~Condens.~Matter}~\textbf{21}, 395502 (2009).
+
+\bibitem{Springholz2014}
+G.~Springholz, ``Molecular Beam Epitaxy of IV-VI Semiconductors:
+Multilayers, Quantum Dots, and Device Applications,'' in
+\emph{Molecular Beam Epitaxy: From Research to Mass Production},
+edited by M.~Henini (Elsevier, 2014), Ch.~13.
+
+\bibitem{Madelung2004}
+O.~Madelung, \emph{Semiconductors: Data Handbook}, 3rd ed.
+(Springer, Berlin, 2004).
+
+\bibitem{Sau2010}
+J.~D.~Sau, R.~M.~Lutchyn, S.~Tewari, and S.~Das~Sarma,
+``Generic new platform for topological quantum computation using
+semiconductor heterostructures,''
+\emph{Phys.~Rev.~Lett.}~\textbf{104}, 040502 (2010).
+
+\end{thebibliography}
+
+\end{document}

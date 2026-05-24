@@ -1,0 +1,6 @@
+&BANDS
+    prefix  = 'PbTe'
+    outdir  = './out/'
+    filband = 'PbTe.bands'
+    lsym    = .true.
+/

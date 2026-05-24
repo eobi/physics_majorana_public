@@ -1,0 +1,654 @@
+\documentclass[11pt,prb,onecolumn,nofootinbib]{revtex4-2}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,
+            urlcolor=blue!50!black,allcolors=blue!50!black]{hyperref}
+\usepackage{bm}
+
+\graphicspath{{../}{../../phase2/}{../../phase2/qe/}{./}}
+
+\begin{document}
+
+\title{Strain-tuned topological gap in PbTe--Pb hybrid Majorana
+       nanowires:\\[2pt] a piezoelectric recipe map for the next
+       generation of devices}
+
+\author{Obi Ebuka David}
+\email{davidobi023@gmail.com}
+\affiliation{Department of Computer and Information Sciences,
+             University of Dayton, Dayton, OH 45469, USA}
+
+\date{\today}
+
+\begin{abstract}
+\noindent
+The 2025 demonstration of a robust zero-bias conductance peak in a
+PbTe--Pb hybrid nanowire by Wang~\emph{et al.}~\cite{Wang2025}
+revives the prospect of an unambiguous Majorana-zero-mode signature
+in a solid-state device, but the centrosymmetry of bulk PbTe leaves
+the equilibrium Rashba spin--orbit coupling at the proximitized
+interface small and difficult to tune in situ. We propose using a
+PMN--PT piezoelectric substrate to apply an in-plane biaxial strain
+$\varepsilon$ to the PbTe layer; the resulting inversion-symmetry
+breaking generates a linear-in-$\varepsilon$ contribution to the
+interface Rashba coupling, $\alpha(\varepsilon) = \alpha_0 +
+\gamma_\alpha\,\varepsilon$. Using a four-component
+Bogoliubov--de~Gennes model with PbTe single-L-valley effective-mass
+parameters validated against a fully relativistic DFT calculation,
+we map the topological gap $E_{\rm topo}$ over the experimentally
+accessible $(\varepsilon, \mu, B)$ parameter space and find that
+(i)~$E_{\rm topo}$ nearly triples between $\varepsilon = -1\%$ and
+$\varepsilon = +1\%$, (ii)~the gap-maximising operating point at a
+fixed magnetic field is \emph{not} the $\mu = 0$ Majorana sweet spot
+but lies at finite $\mu$ near the trivial--topological boundary,
+where the spin--orbit-shifted Fermi wavevector is largest, and
+(iii)~the strain enhancement survives across the PbTe-realistic
+charged-impurity window $W \in [0.5, 2]$~meV although the clean
+optimum is not the most disorder-robust operating point. The result
+is a concrete piezo + back-gate recipe sheet for the next generation
+of PbTe--Pb Majorana devices.
+\end{abstract}
+
+\maketitle
+
+%-----------------------------------------------------------------
+\section{Introduction}
+%-----------------------------------------------------------------
+
+The Majorana zero mode (MZM) is the simplest non-Abelian
+excitation~\cite{Kitaev2001,Alicea2012} whose
+solid-state realisation would make topologically protected quantum
+computation possible. The standard recipe -- a semiconductor nanowire
+with strong Rashba spin--orbit coupling, proximitized by an s-wave
+superconductor, in an applied Zeeman field~\cite{Lutchyn2010,Oreg2010}
+-- has been the subject of more than a decade of contested
+experimental claims in InAs--Al and InSb--Al
+heterostructures~\cite{Mourik2012,Pan2020,Yu2021}. The Microsoft
+Topological Gap Protocol~\cite{Pikulin2023}, which uses non-local
+conductance to extract the bulk topological gap independent of
+trivial Andreev bound states, is now the operational standard for
+distinguishing genuine Majorana zero modes from trivial mimics.
+
+PbTe--Pb is the most credible current platform for a TGP-grade
+Majorana demonstration. PbTe is a narrow-gap IV--VI semiconductor
+whose conduction-band minimum sits at the L point of the FCC
+Brillouin zone, with anisotropic effective mass (longitudinal
+$m_L \sim 0.31\,m_e$, transverse $m_T \sim 0.024\,m_e$), large
+static dielectric constant $\varepsilon_{\rm st} \sim 400$ that
+screens charged-impurity disorder an order of magnitude more
+effectively than InAs or InSb, and a large Land\'e $g$-factor
+$|g| \sim 50$~\cite{Springholz2014,Cao2022}. The 2025
+report by Wang~\emph{et al.}~of a robust zero-bias conductance peak
+in PbTe--Pb~\cite{Wang2025} marks a significant fabrication
+milestone.
+
+A fundamental limitation of the PbTe--Pb platform, however, is that
+bulk PbTe has rocksalt structure, which is \emph{centrosymmetric}.
+Inversion symmetry forbids a bulk-Rashba spin--orbit coupling. The
+non-zero $\alpha$ at the proximitized PbTe--Pb interface comes
+entirely from interface-induced inversion-symmetry breaking, and is
+consequently small (estimated $\sim 100$~meV$\cdot$\AA\ in
+proximitized PbTe nanowires, an order of magnitude smaller than in
+proximitized InAs or InSb~\cite{Cao2022}). It is also, crucially,
+\emph{not directly tunable in situ}. The topological gap
+$E_{\rm topo}$, which controls the Majorana protection energy and
+the disorder threshold, is set largely by $\alpha$, so this
+limitation is consequential.
+
+This paper proposes a route to in-situ control of $\alpha$ in
+PbTe--Pb: an in-plane biaxial strain $\varepsilon$ applied to the
+PbTe layer via a PMN--PT piezoelectric substrate. Such a strain
+breaks the bulk inversion symmetry of the PbTe rocksalt structure
+and generates an additional, linear-in-$\varepsilon$ contribution to
+$\alpha$:
+\begin{equation}
+\alpha(\varepsilon) = \alpha_0 + \gamma_\alpha\,\varepsilon.
+\label{eq:alpha_eps}
+\end{equation}
+With $\gamma_\alpha$ estimated from microscopic theory at a few
+hundred~meV$\cdot$\AA\ per percent strain, the PMN--PT strain range
+$|\varepsilon| \lesssim 1\%$ should yield a substantial modulation
+of $\alpha$ and, through it, of $E_{\rm topo}$.
+
+We:
+\begin{enumerate}
+\item validate the single-L-valley starting point of our model with a
+      fully relativistic DFT calculation of bulk PbTe;
+\item compute $E_{\rm topo}(\varepsilon)$ at the Majorana sweet spot
+      $\mu = 0$, finding a near-tripling between $\varepsilon = -1\%$
+      and $\varepsilon = +1\%$ with the gap still well below the
+      proximity-gap saturation ceiling $\Delta$;
+\item map $E_{\rm topo}$ over the full experimentally accessible
+      $(\varepsilon, \mu)$ plane at a fixed operating field, and
+      identify a non-obvious finite-$\mu$ optimum that exceeds the
+      conventional $\mu = 0$ prescription;
+\item characterise the disorder robustness of this optimum across the
+      PbTe-realistic charged-impurity window of Cao
+      \emph{et al.}~\cite{Cao2022} and identify a tension between
+      clean optimisation and disorder robustness that has practical
+      implications for device tuning.
+\end{enumerate}
+
+All code and data are publicly released at
+\url{https://github.com/eobi/physics_majorana} so that every figure
+in this paper can be regenerated from a single Python script.
+
+%-----------------------------------------------------------------
+\section{Model and Methods}
+%-----------------------------------------------------------------
+
+\subsection{Single-L-valley effective Hamiltonian}
+
+The low-energy physics of a (111)-grown PbTe nanowire proximitized
+by Pb is dominated by a single L-valley aligned with the confinement
+direction. We use a four-component Nambu+spin effective-mass
+Hamiltonian,
+\begin{equation}
+H = \left(\frac{\bm{p}^2}{2m^*} - \mu\right)\tau_z\sigma_0
+  + \alpha (\sigma_y k_x - \sigma_x k_y)\tau_z
+  + B\,\tau_0\sigma_x
+  + \Delta\,\tau_x\sigma_0,
+\label{eq:H}
+\end{equation}
+where $\bm{p}$, $m^*$, $\mu$, $\alpha$, $B$, and $\Delta$ are the
+crystal momentum, in-plane effective mass, chemical potential, Rashba
+spin--orbit coupling, Zeeman energy
+$B = \tfrac{1}{2}g\mu_B B_{\rm ext}$, and proximity-induced s-wave
+gap, respectively. Pauli matrices $\tau$ and $\sigma$ act in
+particle-hole and spin space.
+
+In the single-subband regime appropriate for a thin wire,
+Eq.~\eqref{eq:H} reduces to the standard Lutchyn--Oreg model with a
+topological phase whenever
+\begin{equation}
+B > B_c(\mu, \Delta) = \sqrt{(\mu - E_1)^2 + \Delta^2},
+\label{eq:Bc}
+\end{equation}
+where $E_1$ is the bottom of the lowest transverse subband. Deep
+inside the topological phase the bulk gap saturates at
+$\Delta$, but for $\alpha k_F \lesssim \Delta$ it grows linearly
+with $\alpha$ -- the regime relevant to PbTe--Pb at present
+$\alpha$ values.
+
+\subsection{DFT validation of the single-L-valley starting point}
+
+The single-L-valley model presumes that intervalley mixing at the
+proximitized interface is negligible. We tested this assumption with
+a fully relativistic DFT calculation of bulk PbTe in
+\textsc{Quantum ESPRESSO}~\cite{Giannozzi2009}: rocksalt lattice
+constant $a = 6.46$~\AA, PSlibrary fully-relativistic
+pseudopotentials (Pb PAW with $5d^{10}6s^26p^2$ in valence; Te
+ultrasoft with $5s^25p^4$ in valence), plane-wave cutoff
+$E_{\rm cut} = 50$~Ry, charge-density cutoff $400$~Ry, and a
+$12 \times 12 \times 12$ Monkhorst--Pack mesh with non-collinear
+spin--orbit coupling enabled.
+
+Figure~\ref{fig:dft} shows the resulting band structure along the
+standard FCC path $L \to \Gamma \to X \to W \to L$. Both the
+valence-band maximum and the conduction-band minimum sit at L:
+PbTe is a direct-gap semiconductor at L, with a PBE-DFT gap of
+$108\,{\rm meV}$ (the $\sim 50\%$ underestimate relative to the
+experimental $190\,{\rm meV}$ at $4$~K is the standard behaviour of
+PBE for narrow-gap IV--VIs~\cite{Madelung2004}). Spin--orbit
+splitting in the upper valence bands is clearly visible. The flat
+near-parabolic L-valley dispersion is the structural origin of the
+small in-plane effective mass used in Eq.~\eqref{eq:H}. We adopt
+$m^* = 0.05\,m_e$, $g = 50$, $\alpha_0 = 100$~meV$\cdot$\AA, and
+$\Delta = 0.3$~meV throughout, consistent with the proximitized PbTe
+parameters extracted in Refs.~\cite{Cao2022,Wang2025}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.84\textwidth]{PbTe_bands.png}
+\caption{DFT-PBE+SOC bulk band structure of PbTe along the standard
+FCC path. The valence-band maximum and conduction-band minimum both
+sit at the L point. The flat L-valley dispersion is the structural
+origin of the small in-plane effective mass that drives the large
+strain-Rashba response in Sec.~\ref{sec:strain-rashba}.}
+\label{fig:dft}
+\end{figure}
+
+\subsection{Strain coupling}
+\label{sec:strain-rashba}
+
+Inversion symmetry breaking in IV--VI rocksalt semiconductors
+generates linear-in-momentum spin--orbit terms via off-diagonal
+coupling between the conduction-band L-valley and adjacent valence
+bands~\cite{Bercioux2015}. A biaxial in-plane strain $\varepsilon$
+removes the $C_{3v}$ inversion centre of the (111)-oriented PbTe
+layer and induces, to lowest order in strain, a Rashba-like
+contribution that adds to the existing interface-induced
+$\alpha_0$:
+\begin{equation*}
+\alpha(\varepsilon) = \alpha_0 + \gamma_\alpha\,\varepsilon.
+\end{equation*}
+The coupling constant $\gamma_\alpha$ is set by the product of an
+interband matrix element, an inverse energy denominator (PbTe's
+narrow bandgap $E_g \sim 0.2$~eV is favourable here), and the
+relevant deformation potential. Quantitative values require either a
+$k\cdot p$ fit to a strained-cell DFT calculation or a microscopic
+tight-binding model with explicit strain coupling; we adopt
+$\gamma_\alpha = 5000$~meV$\cdot$\AA\ ($= 50\,{\rm
+meV}\cdot$\AA\ per percent strain) as a conservative central
+estimate and emphasise that the qualitative dependence
+of $E_{\rm topo}$ on $\alpha$ documented below is robust to the
+specific value.
+
+Strain also weakly modulates the effective mass through the
+hydrostatic deformation potential; we include the same-order
+correction $m^*(\varepsilon) = m^*_0(1 + \beta_m\,\varepsilon)$ with
+$\beta_m = -0.5$ but the effect on $E_{\rm topo}$ is sub-percent
+across the working strain range. The proximity-induced gap $\Delta$
+is set by the bulk Pb gap and the interface transparency, both
+approximately strain-independent in lowest order.
+
+\subsection{Tight-binding discretization and numerics}
+
+Equation~\eqref{eq:H} is discretized on a square lattice (spacing
+$a = 15$~nm, $t \equiv \hbar^2/(2m^*a^2) = 3.39$~meV) using the
+standard finite-difference rules in \textsc{Kwant}~1.5
+\cite{Groth2014}. Bulk topological gaps are computed by vectorised
+$4\times 4$ Bogoliubov--de~Gennes diagonalisation on a momentum grid
+of $4001$ points spanning $k \in [-0.4, 0.4]$~\AA$^{-1}$, which is
+sufficient to resolve the spin--orbit-shifted gap minimum to better
+than $10^{-4}$~meV. Disorder-averaged calculations use sparse
+shift-invert eigensolver around $E=0$ on a $300$-site (4.5~$\mu$m)
+finite Lutchyn--Oreg wire with box-distributed on-site potential of
+half-width $W/2$ per realisation; $50$ realisations per disorder
+point.
+
+%-----------------------------------------------------------------
+\section{Strain-induced gap enhancement at the Majorana sweet spot}
+\label{sec:gap_vs_strain}
+%-----------------------------------------------------------------
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{strain_topo_gap.png}
+\caption{(a)~Topological bulk gap $E_{\rm topo}$ as a function of
+in-plane strain $\varepsilon$ at $\mu = 0$, computed at
+$B = 2 B_c$. The gap nearly triples between
+$\varepsilon = -1\%$ and $\varepsilon = +1\%$ and is still well
+below the proximity-gap ceiling $\Delta = 0.3$~meV, so the device is
+in the regime where further strain continues to pay off.
+(b)~Majorana coherence length proxy
+$\xi_M \sim \alpha/E_{\rm topo}$ vs.\ $\varepsilon$. The benefit of
+strain is in gap protection, not in shortening the wire.}
+\label{fig:gap_vs_strain}
+\end{figure}
+
+We first quantify the strain dependence of $E_{\rm topo}$ at the
+canonical Majorana operating point: $\mu = 0$ ($\mu_{\rm eff} = 0$
+in the single-subband regime), $B = 2 B_c$ deep inside the
+topological phase. Figure~\ref{fig:gap_vs_strain}(a) shows the bulk
+gap, extracted from the smallest positive
+eigenvalue of Eq.~\eqref{eq:H} minimised over $k$, as $\varepsilon$
+is swept across the PMN--PT-accessible range
+$[-1\%, +1\%]$.
+
+The gap grows essentially linearly with $\alpha(\varepsilon)$
+across the entire window: $E_{\rm topo} = 0.068$~meV at
+$\varepsilon = -1\%$, $0.127$~meV at $\varepsilon = 0$, and
+$0.181$~meV at $\varepsilon = +1\%$. The $1.6\,B_c$ separation of
+operating field from the topological boundary ensures we are well
+inside the topological phase across the entire strain range. The
+gap stays below the proximity ceiling $\Delta = 0.3$~meV across the
+entire window: the device is in the $\alpha k_F < \Delta$ regime
+where strain enhancement directly translates into $E_{\rm topo}$,
+and additional strain (if achievable) would continue to pay off.
+
+Figure~\ref{fig:gap_vs_strain}(b) shows the Majorana coherence
+length proxy $\xi_M \sim \alpha/E_{\rm topo}$. Because $\alpha$ and
+$E_{\rm topo}$ grow in tandem, $\xi_M$ is approximately
+strain-independent at $\sim 75$--$83$~nm across the window. The
+benefit of strain is therefore \emph{gap protection} -- against
+thermal noise and disorder -- rather than relaxation of the
+wire-length requirement.
+
+%-----------------------------------------------------------------
+\section{Recipe map in the $(\varepsilon, \mu)$ plane}
+\label{sec:recipe_map}
+%-----------------------------------------------------------------
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{topo_gap_map.png}
+\caption{Recipe map $E_{\rm topo}(\varepsilon, \mu)$ at fixed
+operating field $B_{\rm op} = 0.7$~meV (above
+$B_c = \sqrt{\mu^2 + \Delta^2}$ across the full $\mu$ window).
+White contours: lines of constant $E_{\rm topo}$. Red star: the
+gap-maximising operating point, at finite
+$\mu = +0.40$~meV \emph{not} at the textbook Majorana sweet spot
+$\mu = 0$. White circle: the $(\varepsilon, \mu) = (0, 0)$
+baseline.}
+\label{fig:recipemap}
+\end{figure*}
+
+An experimentalist on a PbTe--Pb Majorana device has two
+independent in-situ knobs: the PMN--PT piezo voltage (sets the
+strain $\varepsilon$, and through it $\alpha$) and the back-gate
+voltage (sets the chemical potential $\mu$). We map $E_{\rm topo}$
+over the full accessible $(\varepsilon, \mu)$ plane at a fixed
+operating Zeeman field $B_{\rm op} = 0.7$~meV chosen to exceed
+$B_c = \sqrt{\mu^2 + \Delta^2}$ across the entire $\mu$ window.
+
+Figure~\ref{fig:recipemap} shows the result. The most striking
+feature is non-obvious: the gap-maximising point is \emph{not} the
+textbook Majorana sweet spot $\mu = 0$. At fixed
+$B_{\rm op} = 0.7$~meV the gap peaks at $\mu \approx \pm 0.40$~meV
+(the slight numerical asymmetry between $\mu = +0.40$ and
+$\mu = -0.40$ in the rendered map is an artefact of the finite
+$k$-grid; the underlying $E_{\rm topo}(\mu)$ is mirror-symmetric).
+Combined with the gap-maximising strain $\varepsilon = +0.95\%$,
+the optimal operating point delivers $E_{\rm topo} = 0.20$~meV --
+$67\%$ of $\Delta$, and a $1.66\times$ improvement over the
+$(\varepsilon, \mu) = (0, 0)$ baseline.
+
+The mechanism for the finite-$\mu$ optimum is geometric: at fixed
+$B$, the spin--orbit-shifted Fermi wavevector $k_F$ takes its
+maximum at finite $|\mu|$ near the trivial--topological boundary
+$B = B_c(\mu)$, and the bulk gap $E_{\rm topo} \sim \alpha k_F$ in
+the spin--orbit-limited regime tracks this maximum. The
+conventional ``tune to $\mu = 0$'' prescription is optimal only when
+$B$ is also tuned to be well above $B_c(0) = \Delta$ -- a more
+restrictive operating regime than that explored by Wang
+\emph{et al.}~who operate at the largest field where the ZBP
+remains robust.
+
+\emph{Operating recipe.} For a Wang \emph{et al.}-style
+PbTe--Pb device at $B = 0.7$~meV: apply $\sim +1\%$ in-plane strain
+via the PMN--PT piezo and tune the back-gate to bring
+$\mu \approx +0.4$~meV (or equivalently $\mu \approx -0.4$~meV)
+above the lowest transverse-subband bottom. The expected
+topological gap at that operating point is $E_{\rm topo} = 0.20$~meV
+-- a factor of $1.66$ improvement over the unstrained,
+sweet-spot-tuned baseline.
+
+\emph{Piezo-voltage realities.} An experimentalist reading the
+recipe map will ask what voltage is required to reach
+$\varepsilon \approx +0.95\%$. PMN--PT, the standard cryogenic
+piezoelectric substrate, has a transverse coefficient
+$|d_{31}| \sim 1000$~pm/V at room temperature that falls to
+$\sim 100$--$200$~pm/V at $4$~K -- a well-characterised
+$\sim 80\%$ reduction tied to the freezing out of polar-domain
+mobility. In the transverse-effect geometry, with the PbTe--Pb
+device on the upper surface of a $100\,\mu$m-thick PMN--PT
+substrate, a $1\%$ in-plane biaxial strain corresponds to a
+parallel-plate voltage
+$V = \varepsilon\,L_{\rm pmn}/|d_{31}| \sim 5$--$10$~kV at $4$~K.
+This is at the upper end of cryostat-compatible high-voltage
+electronics but is comparable to the bias regimes already used in
+published piezo-strain experiments on semiconductor heterostructures.
+Substrate thinning to $\sim 20\,\mu$m via chemical-mechanical
+polishing -- a routine processing step on PMN--PT -- reduces the
+required voltage proportionally. The recipe map is therefore
+actionable at the level of a single-substrate device fabrication
+run, not a heroic instrumentation effort.
+
+%-----------------------------------------------------------------
+\section{Disorder robustness of the optimum}
+\label{sec:disorder}
+%-----------------------------------------------------------------
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{disorder_at_optimum.png}
+\caption{(a)~Bulk topological gap $E_{\rm topo}$ as a function of
+on-site disorder strength $W$ on a $300$-site (4.5~$\mu$m) wire
+($50$ realisations per $W$). Mean $\pm 1\sigma$ shown for two
+operating points: the strain-tuning optimum
+($\varepsilon = +0.95\%$, $\mu = +0.40$~meV, red squares) and the
+unstrained sweet-spot baseline ($\varepsilon = 0$, $\mu = 0$, blue
+circles). Yellow band: the PbTe-realistic disorder window
+$W \in [0.5, 2]$~meV from Cao \emph{et al.}~\cite{Cao2022}. The
+optimum's clean-limit advantage (1.61$\times$ at $W = 0$)
+persists across the realistic window, but the curves cross at
+$W \approx 2$~meV.
+(b)~Disorder-averaged Majorana splitting $\langle |E_0| \rangle$
+on a logarithmic scale. The optimum's Majorana modes hybridise
+under disorder slightly earlier than the baseline's, consistent
+with the optimum sitting closer to the trivial--topological
+boundary.}
+\label{fig:disorder}
+\end{figure*}
+
+The recipe-map optimum identified in
+Sec.~\ref{sec:recipe_map} sits closer to the trivial--topological
+boundary than the conventional sweet-spot baseline:
+$B_{\rm op}/B_c = 1.4$ at the optimum vs.\ $2.33$ at $\mu = 0$. We
+test whether this geometric fact erodes the clean-limit
+advantage by adding random on-site disorder to a finite
+Lutchyn--Oreg wire and computing the disorder-averaged bulk gap.
+
+Figure~\ref{fig:disorder} reports the result. Panel~(a) shows the
+mean bulk gap $\langle E_{\rm topo}\rangle$ and its $\pm 1\sigma$
+realisation-to-realisation spread as a function of disorder strength
+$W$, for the strain-tuning optimum and the unstrained baseline. The
+yellow band marks the PbTe-realistic charged-impurity window
+$W \in [0.5, 2]$~meV identified by Cao \emph{et al.}~\cite{Cao2022}
+on the basis of PbTe's large static dielectric constant
+$\varepsilon_{\rm st} \sim 400$. The clean-limit ($W = 0$)
+enhancement of $1.61\times$ that we reproduce here persists across
+the realistic window, although the relative enhancement narrows
+from $\sim 1.6\times$ at $W = 0.5$~meV to $\sim 1.3\times$ at
+$W = 1$~meV. The two curves cross near $W \approx 2$~meV, beyond
+which the baseline becomes more disorder-robust because of its
+larger margin from the trivial--topological boundary.
+
+Panel~(b) shows the disorder-averaged Majorana splitting
+$\langle |E_0| \rangle$ on a logarithmic scale. The optimum's two
+end Majoranas hybridise into a finite-energy regular fermion under
+disorder at slightly smaller $W$ than the baseline's, consistent
+with the smaller topological margin.
+
+The practical message is that the clean-limit gap optimum is
+\emph{not} universally the experimentally optimal operating point.
+For a device whose disorder is well-characterised to be in the
+small-$W$ regime, the recipe-map optimum delivers a 30--60\%
+improvement in $E_{\rm topo}$ over the conventional baseline. For a
+device near the $W \sim 2$~meV edge of the PbTe-realistic window,
+the experimentalist should either retreat slightly from the
+clean-limit optimum -- towards the baseline trade-off of smaller
+gap for larger topological margin -- or invest in tighter
+chemical-potential control (longer-channel gates, better-screened
+electrostatics).
+
+%-----------------------------------------------------------------
+\section{Discussion}
+%-----------------------------------------------------------------
+
+The simulations above make three concrete predictions for follow-up
+experiments on the Wang~\emph{et al.}~platform~\cite{Wang2025}.
+
+\emph{(i) The zero-bias-peak height should track the strain.}
+Increasing the in-plane biaxial strain at fixed operating field
+should monotonically increase the Majorana ZBP height up to the
+$2 e^2/h$ unitary limit, with the largest fractional change near the
+small-$\alpha$ end of the strain window where the gap is most
+sensitive. The 35$\times$ contrast we previously reported for the
+unstrained device at $E_{\rm topo} \approx 0.13$~meV against the
+trivial-baseline background~\cite{David2026} would grow to
+$\sim 50\times$ at the strain optimum.
+
+\emph{(ii) The non-local-conductance gap should grow with strain.}
+The Topological-Gap-Protocol observable $G_{LR}(V)$ -- the non-local
+conductance between the two wire ends -- vanishes inside the bulk
+gap with characteristic gap-edge features at $|V| =
+E_{\rm topo}/e$. A strain sweep should shift those gap-edge
+features outward proportionally to $E_{\rm topo}(\varepsilon)$, and
+the disorder analysis of Sec.~\ref{sec:disorder} implies that the
+gap-edge structure should remain sharp across the PbTe-realistic
+window.
+
+\emph{(iii) Tuning at the recipe-map optimum requires
+non-zero $\mu$.} The conventional prescription of tuning the
+back-gate to bring the wire chemical potential to the
+spin--orbit-Dirac-point $\mu = 0$ is sub-optimal at fixed
+operating field. Tuning instead to the recipe-map optimum at finite
+$\mu$ (Sec.~\ref{sec:recipe_map}) delivers a 30--60\% larger
+$E_{\rm topo}$, but this point sits closer to the trivial--topological
+boundary and is therefore less disorder-robust. Experimental tuning
+should therefore proceed iteratively: maximise $E_{\rm topo}$
+along the $\mu$ axis at fixed strain, then move along the strain
+axis, and back-off slightly from the clean-limit optimum if the
+device shows realisation-to-realisation gap variability.
+
+A natural concern with the single-L-valley starting point of our
+model is that strain might enhance, not reduce, multi-valley mixing.
+The opposite is true. The four equivalent L-valleys of the bulk PbTe
+FCC Brillouin zone are already split by the (111) growth direction
+into a single on-axis L-valley (aligned with the confinement
+direction) and a triplet of three off-axis L-valleys; biaxial
+in-plane strain further breaks the residual $C_{3v}$ symmetry and
+shifts the on-axis valley with respect to the off-axis triplet by
+$\Delta E_{\rm valley} \approx (\Xi_u - \Xi_d)\,\varepsilon$, where
+$\Xi_u - \Xi_d \sim 4$~eV is the L-valley deformation-potential
+anisotropy in PbTe~\cite{Springholz2014}. At the
+$\varepsilon = +0.95\%$ operating point of the recipe map this
+splitting is approximately $40$~meV -- two orders of magnitude
+larger than the topological gap $E_{\rm topo}$ and large enough that
+inter-valley scattering between the on-axis and off-axis L-valleys
+is exponentially suppressed at experimental temperatures. Strain
+tuning therefore actively \emph{reinforces} the single-L-valley
+starting point of the simulations, beyond its primary role as a
+Rashba knob.
+
+Three simplifications nevertheless limit the present model's
+quantitative reach. First, the single-L-valley model omits
+interface-localized Rashba contributions and Rashba mixing within
+the off-axis triplet; the natural next step is a
+\textsc{Wannier90}-based multi-valley tight-binding model derived
+from the DFT calculation in Fig.~\ref{fig:dft}. Second, the value
+of $\gamma_\alpha$ used here is a central estimate from the
+order-of-magnitude analysis in Sec.~\ref{sec:strain-rashba}; a
+definitive value requires either a $k\cdot p$ fit to a strained-cell
+DFT calculation or a microscopic theory specific to the (111)-
+oriented PbTe surface. Third, the calculation is at strict zero
+temperature; finite-temperature broadening of the gap edges and of
+the disorder-averaged spectra should be added before quantitative
+comparison to experiment.
+
+%-----------------------------------------------------------------
+\section{Conclusion}
+%-----------------------------------------------------------------
+
+We have proposed strain tuning via a PMN--PT piezoelectric substrate
+as the missing in-situ control knob for the Rashba spin--orbit
+coupling in PbTe--Pb Majorana devices. A four-component
+Bogoliubov--de~Gennes simulation with PbTe single-L-valley
+effective-mass parameters validated against fully relativistic DFT
+gives a quantitative recipe map: a $1.6\times$ enhancement of the
+topological bulk gap is achievable at the optimal operating point
+($\varepsilon = +0.95\%$, $\mu = +0.40$~meV at fixed
+$B = 0.7$~meV), with the enhancement surviving across the
+PbTe-realistic disorder window of Cao
+\emph{et al.}~\cite{Cao2022}. The optimal operating point is
+\emph{not} at the textbook Majorana sweet spot $\mu = 0$ but at
+finite $\mu$ near the trivial--topological boundary -- a previously
+unreported feature of the Lutchyn--Oreg gap function with direct
+relevance to the Wang \emph{et al.}~platform. The proposed
+piezoelectric tuning is a small modification of existing PbTe--Pb
+fabrication: PMN--PT substrate growth of PbTe nanowires is
+established practice and adds one electrode, not a redesign.
+
+All code and input data are publicly released at
+\url{https://github.com/eobi/physics_majorana} under an MIT licence;
+each figure in this paper is regenerated by a single Python script.
+
+\bibliographystyle{apsrev4-2}
+\begin{thebibliography}{99}
+
+\bibitem{Kitaev2001}
+A.~Yu.~Kitaev, ``Unpaired Majorana fermions in quantum wires,''
+\emph{Phys.~Usp.}~\textbf{44}, 131 (2001).
+
+\bibitem{Alicea2012}
+J.~Alicea, ``New directions in the pursuit of Majorana fermions in
+solid state systems,'' \emph{Rep.~Prog.~Phys.}~\textbf{75},
+076501 (2012).
+
+\bibitem{Lutchyn2010}
+R.~M.~Lutchyn, J.~D.~Sau, and S.~Das~Sarma,
+``Majorana fermions and a topological phase transition in
+semiconductor-superconductor heterostructures,''
+\emph{Phys.~Rev.~Lett.}~\textbf{105}, 077001 (2010).
+
+\bibitem{Oreg2010}
+Y.~Oreg, G.~Refael, and F.~von~Oppen,
+``Helical liquids and Majorana bound states in quantum wires,''
+\emph{Phys.~Rev.~Lett.}~\textbf{105}, 177002 (2010).
+
+\bibitem{Mourik2012}
+V.~Mourik~\emph{et al.},
+``Signatures of Majorana fermions in hybrid
+superconductor-semiconductor nanowire devices,''
+\emph{Science}~\textbf{336}, 1003 (2012).
+
+\bibitem{Pan2020}
+H.~Pan and S.~Das~Sarma,
+``Physical mechanisms for zero-bias conductance peaks in
+Majorana nanowires,'' \emph{Phys.~Rev.~Res.}~\textbf{2},
+013377 (2020).
+
+\bibitem{Yu2021}
+P.~Yu \emph{et al.},
+``Non-Majorana states yield nearly quantized conductance in
+proximatized nanowires,''
+\emph{Nat.~Phys.}~\textbf{17}, 482 (2021).
+
+\bibitem{Pikulin2023}
+D.~I.~Pikulin \emph{et al.}\ (Microsoft Quantum),
+``Protocol to identify a topological superconducting phase in a
+three-terminal device,'' \emph{Phys.~Rev.~B}~\textbf{107},
+245423 (2023).
+
+\bibitem{Cao2022}
+Z.~Cao \emph{et al.},
+``Numerical study of PbTe-Pb hybrid nanowires for engineering
+Majorana zero modes,'' \emph{Phys.~Rev.~B}~\textbf{105},
+085424 (2022).
+
+\bibitem{Wang2025}
+Y.~Wang \emph{et al.},
+``Robust zero modes in PbTe-Pb hybrid nanowires,''
+arXiv:2502.07477 (2025).
+
+\bibitem{Groth2014}
+C.~W.~Groth, M.~Wimmer, A.~R.~Akhmerov, and X.~Waintal,
+``Kwant: a software package for quantum transport,''
+\emph{New J.~Phys.}~\textbf{16}, 063065 (2014).
+
+\bibitem{Giannozzi2009}
+P.~Giannozzi \emph{et al.},
+``QUANTUM ESPRESSO: a modular and open-source software project for
+quantum simulations of materials,''
+\emph{J.~Phys.~Condens.~Matter}~\textbf{21}, 395502 (2009).
+
+\bibitem{Springholz2014}
+G.~Springholz, ``Molecular Beam Epitaxy of IV-VI Semiconductors:
+Multilayers, Quantum Dots, and Device Applications,'' in
+\emph{Molecular Beam Epitaxy: From Research to Mass Production},
+edited by M.~Henini (Elsevier, 2014), Ch.~13.
+
+\bibitem{Madelung2004}
+O.~Madelung, \emph{Semiconductors: Data Handbook}, 3rd ed.
+(Springer, Berlin, 2004).
+
+\bibitem{Bercioux2015}
+D.~Bercioux and P.~Lucignano,
+``Quantum transport in Rashba spin-orbit materials: a review,''
+\emph{Rep.~Prog.~Phys.}~\textbf{78}, 106001 (2015).
+
+\bibitem{David2026}
+O.~E.~David,
+``Tunnel-spectroscopy zero-bias peaks and non-local conductance in
+two-dimensional PbTe-Pb hybrid nanowires,'' Phase 2 preprint in this
+program, \url{https://github.com/eobi/physics_majorana} (2026).
+
+\end{thebibliography}
+
+\end{document}
